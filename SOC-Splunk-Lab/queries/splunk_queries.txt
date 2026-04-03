@@ -1,0 +1,109 @@
+==============================
+SOC SPLUNK LAB - QUERIES
+==============================
+
+1. View All Logs
+
+index=main
+
+Purpose:
+To view all ingested logs (like CCTV view of system activity)
+
+------------------------------------------------------------
+
+2. Identify Most Active IPs
+
+index=main | stats count by clientip | sort -count
+
+Purpose:
+To find which IP address generated the most traffic
+
+------------------------------------------------------------
+
+3. Investigate Specific IP
+
+index=main clientip=83.149.9.216
+
+Purpose:
+To analyze behavior of a specific IP address
+
+------------------------------------------------------------
+
+4. Detect Errors (HTTP Status Codes)
+
+index=main status=404 OR status=500
+
+Purpose:
+To identify failed requests and server errors
+
+------------------------------------------------------------
+
+5. Identify Source of Errors
+
+index=main status=404 
+| stats count by clientip 
+| sort -count
+
+Purpose:
+To detect IPs generating high number of errors (possible scanning)
+
+------------------------------------------------------------
+
+6. Detect Scanning Activity
+
+index=main 
+| stats dc(uri_path) as unique_pages by clientip 
+| sort -unique_pages
+
+Purpose:
+To find IPs accessing many different URLs (possible scanning attack)
+
+------------------------------------------------------------
+
+7. Detect Bot Traffic
+
+index=main | stats count by useragent
+
+Purpose:
+To identify bots such as Googlebot, Baiduspider, etc.
+
+------------------------------------------------------------
+
+8. Analyze Status Code Distribution
+
+index=main 
+| stats count by clientip, status 
+| sort -count
+
+Purpose:
+To understand behavior of IPs based on success/failure responses
+
+------------------------------------------------------------
+
+9. Find Top IPs (Alternative)
+
+index=main | top limit=10 clientip
+
+Purpose:
+Quick way to find most frequent IP addresses
+
+------------------------------------------------------------
+
+10. View Table Format (Clean View)
+
+index=main | table clientip, uri_path, status
+
+Purpose:
+To display structured data for easy analysis
+
+------------------------------------------------------------
+
+11. Time-based Analysis (Optional)
+
+index=main 
+| timechart count by clientip
+
+Purpose:
+To visualize traffic over time (useful for detecting spikes)
+
+
